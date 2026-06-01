@@ -1,0 +1,75 @@
+=============================================================
+Healthcare Data Mesh — Spring Boot Implementation Requirements
+=============================================================
+
+[Runtime Environment]
+- Java 17 (OpenJDK or Eclipse Temurin recommended)
+- Gradle 8.x (wrapper included)
+- Docker Engine 24+ with Docker Compose v2
+- PostgreSQL 16 (via Docker container)
+
+[Spring Boot Dependencies (from build.gradle.kts)]
+1. spring-boot-starter-web           -> REST APIs, embedded Tomcat
+2. spring-boot-starter-data-jpa      -> JPA/Hibernate ORM
+3. spring-boot-starter-validation    -> Bean Validation (Jakarta Validation)
+4. spring-boot-starter-security      -> Security filter chain (used for header interceptor)
+5. flyway-core                       -> Database migration management
+6. springdoc-openapi-starter-webmvc-ui -> Swagger UI at /swagger-ui.html
+7. jackson-databind                  -> JSON serialization/deserialization
+8. jackson-datatype-jsr310           -> Java 8 date/time JSON support
+9. postgresql                        -> PostgreSQL JDBC driver
+10. lombok                           -> @Data, @Builder, etc. (annotation processor)
+
+[Test Dependencies]
+11. spring-boot-starter-test         -> JUnit 5, Mockito, Spring Test
+12. testcontainers                   -> Container lifecycle for integration tests
+13. testcontainers:postgresql        -> PostgreSQL Testcontainer
+14. testcontainers:junit-jupiter     -> JUnit 5 integration with Testcontainers
+
+[Source Files Overview]
+Total source files: ~65 Java files + 5 Flyway migrations + 5 config/support files
+
+Package: com.example.datamssh
+
+Layer       | Files | Description
+------------|-------|----------------------------------------------
+config/     |   3   | OpenAPI, WebConfig, AuditorAware
+common/     |   4   | ApiResponse, GlobalExceptionHandler, DateUtils
+auth/       |   4   | Role enum, Purpose enum, RequesterContext, AuthInterceptor
+raw/        |   3   | RawRecord entity, Repository, Controller (+IngestionService)
+cdm/        |   5   | 3 entities, Repository, Service, Controller
+deid/       |  12   | 3 entities, 3 repos, 4 engines, 3 policy impls, Service, Controller
+fhir/       |   7   | 4 DTOs, Service, Controller
+masking/    |   2   | DynamicMasker, MaskingService
+validation/ |   6   | 4 validators, ValidationResult, Service, Controller
+catalog/    |   4   | Entity, Repository, Service, Controller
+bulkexport/ |   2   | Service, Controller
+audit/      |   4   | Entity, Repository, Service, Controller
+lineage/    |   4   | Entity, Repository, Service, Controller
+Main class  |   1   | DataMeshApplication.java
+
+Total: ~61 Java source files
+
+[Database Migrations]
+V1__create_raw_zone.sql
+V2__create_cdm_tables.sql
+V3__create_deid_tables.sql
+V4__create_catalog_audit_lineage.sql
+V5__seed_sample_data.sql
+
+[Infrastructure Files]
+Dockerfile              -> Multi-stage build
+docker-compose.yml      -> PostgreSQL + app
+scripts/demo.sh         -> End-to-end demo
+README.md               -> Documentation
+.gitignore              -> Ignore rules
+requirements.txt        -> This file
+
+[Setup Steps]
+1. Ensure Java 17+ is installed
+2. Ensure Docker Engine is running
+3. ./gradlew build -x test   (or gradlew.bat on Windows)
+4. docker-compose up --build
+5. Open http://localhost:8080/swagger-ui.html
+6. Run bash scripts/demo.sh for full pipeline demo
+=============================================================
